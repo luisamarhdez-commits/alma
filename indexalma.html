@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alma de Campo | Tienda Artesanal</title>
+    <style>
+        :root {
+            --verde-campo: #6b8e23;
+            --crema: #fdf5e6;
+            --marron: #5d4037;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--crema);
+            color: var(--marron);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--verde-campo);
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .producto-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .btn-agregar {
+            background-color: var(--verde-campo);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Carrito */
+        #carrito-seccion {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            border: 1px solid #ddd;
+        }
+
+        .pago-info {
+            background: #f1f8e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 5px solid var(--verde-campo);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .btn-enviar {
+            background-color: #25d366;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            width: 100%;
+            border: none;
+            padding: 15px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌿 Alma de Campo</h1>
+    <p>Jabones, Aceites y Velas Hechas a Mano</p>
+</header>
+
+<main>
+    <div class="productos-grid" id="contenedor-productos"></div>
+
+    <section id="carrito-seccion">
+        <h2>Tu Carrito</h2>
+        <div id="lista-carrito">El carrito está vacío.</div>
+        <h3 id="total-pago">Total: $0.00</h3>
+
+        <div class="pago-info">
+            <h4>Datos para Pago Móvil:</h4>
+            <p><strong>Banco:</strong> 0102 - Venezuela</p>
+            <p><strong>C.I:</strong> 12.345.678</p>
+            <p><strong>Teléfono:</strong> 0424-9259858</p>
+        </div>
+
+        <h4>Confirmación de Pago</h4>
+        <input type="text" id="banco-usuario" placeholder="¿Desde qué banco pagaste?">
+        <input type="text" id="referencia" placeholder="Número de Referencia (últimos 4 o 6 dígitos)">
+        
+        <button class="btn-enviar" onclick="enviarWhatsApp()">
+            Confirmar Pedido vía WhatsApp
+        </button>
+    </section>
+</main>
+
+<script>
+    const productos = [
+        { id: 1, nombre: "Jabón de Avena", precio: 5, img: "https://images.unsplash.com/photo-1600857062241-98e5dba7f214?q=80&w=400" },
+        { id: 2, nombre: "Aceite de Lavanda", precio: 12, img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?q=80&w=400" },
+        { id: 3, nombre: "Vela de Vainilla", precio: 8, img: "https://images.unsplash.com/photo-1603006905003-be475563bc59?q=80&w=400" },
+        { id: 4, nombre: "Jabón de Arcilla", precio: 6, img: "https://images.unsplash.com/photo-1546552356-3fae876a41ad?q=80&w=400" },
+        { id: 5, nombre: "Aceite de Almendras", precio: 15, img: "https://images.unsplash.com/photo-1617814076367-b759c7d8e73a?q=80&w=400" }
+    ];
+
+    let carrito = [];
+
+    function renderizarProductos() {
+        const contenedor = document.getElementById('contenedor-productos');
+        productos.forEach(p => {
+            contenedor.innerHTML += `
+                <div class="producto-card">
+                    <img src="${p.img}" alt="${p.nombre}">
+                    <h3>${p.nombre}</h3>
+                    <p>Precio: $${p.precio}</p>
+                    <button class="btn-agregar" onclick="agregarAlCarrito(${p.id})">Agregar</button>
+                </div>
+            `;
+        });
+    }
+
+    function agregarAlCarrito(id) {
+        const prod = productos.find(p => p.id === id);
+        carrito.push(prod);
+        actualizarCarritoUI();
+    }
+
+    function actualizarCarritoUI() {
+        const lista = document.getElementById('lista-carrito');
+        const totalTxt = document.getElementById('total-pago');
+        
+        if (carrito.length === 0) {
+            lista.innerHTML = "El carrito está vacío.";
+            totalTxt.innerText = "Total: $0.00";
+            return;
+        }
+
+        lista.innerHTML = carrito.map(i => `• ${i.nombre} ($${i.precio})`).join('<br>');
+        const total = carrito.reduce((sum, i) => sum + i.precio, 0);
+        totalTxt.innerText = `Total: $${total.toFixed(2)}`;
+    }
+
+    function enviarWhatsApp() {
+        if (carrito.length === 0) {
+            alert("El carrito está vacío");
+            return;
+        }
+
+        const banco = document.getElementById('banco-usuario').value;
+        const ref = document.getElementById('referencia').value;
+
+        if (!banco || !ref) {
+            alert("Por favor ingresa los datos del pago móvil");
+            return;
+        }
+
+        const items = carrito.map(i => i.nombre).join(', ');
+        const total = carrito.reduce((sum, i) => sum + i.precio, 0);
+        
+        const mensaje = `*Pedido - Alma de Campo*%0A` +
+                        `--------------------------%0A` +
+                        `*Productos:* ${items}%0A` +
+                        `*Total:* $${total}%0A` +
+                        `--------------------------%0A` +
+                        `*DATOS DE PAGO*%0A` +
+                        `*Banco:* ${banco}%0A` +
+                        `*Referencia:* ${ref}`;
+
+        const numero = "584249259858";
+        window.open(`https://api.whatsapp.com/send?phone=${numero}&text=${mensaje}`, '_blank');
+    }
+
+    renderizarProductos();
+</script>
+
+</body>
+</html>
